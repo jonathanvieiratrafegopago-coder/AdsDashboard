@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ads Dashboard · Meta + Google</title>
+<style>
+  :root {
+    --bg: #080C14;
+    --surface: #0E1420;
+    --surface2: #141B28;
+    --border: #1E2A3D;
+    --accent: #0078FF;
+    --accent2: #00C6FF;
+    --accent3: #FF3D6B;
+    --accent4: #00E5A0;
+    --text: #E8EDF5;
+    --text2: #8A97AE;
+    --text3: #4A5568;
+    --gold: #FFB800;
+    --meta-blue: #1877F2;
+    --google-red: #EA4335;
+    --google-yellow: #FBBC05;
+    --google-green: #34A853;
+    --google-blue: #4285F4;
+    --font-main: 'Arial', sans-serif;
+    --font-mono: 'Courier New', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0,120,255,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,198,255,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 230px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    padding: 28px 0;
+    overflow-y: auto;
+  }
+
+  .logo {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 20px rgba(0,120,255,0.4);
+  }
+
+  .logo-text { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 10px; color: var(--text2); font-family: var(--font-mono); letter-spacing: 1px; text-transform: uppercase; }
+
+  .nav-section { padding: 0 12px; margin-bottom: 8px; }
+
+  .nav-label {
+    font-size: 9px; color: var(--text3); font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 1.5px; padding: 0 12px; margin-bottom: 6px;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700;
+    color: var(--text2); transition: all 0.2s; position: relative;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(0,120,255,0.12); color: var(--accent2); }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 2px; background: var(--accent); border-radius: 2px;
+  }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Platform toggle in sidebar */
+  .platform-toggle {
+    padding: 0 12px;
+    margin-bottom: 16px;
+  }
+
+  .platform-tabs {
+    display: flex;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .platform-tab {
+    flex: 1;
+    padding: 8px 6px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    font-family: var(--font-main);
+    font-weight: 700;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .platform-tab .tab-icon { font-size: 16px; }
+  .platform-tab .tab-label { font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; font-family: var(--font-mono); }
+
+  .platform-tab.active-meta {
+    background: rgba(24,119,242,0.15);
+    color: #1877F2;
+    border: 1px solid rgba(24,119,242,0.3);
+  }
+
+  .platform-tab.active-google {
+    background: rgba(66,133,244,0.15);
+    color: #4285F4;
+    border: 1px solid rgba(66,133,244,0.3);
+  }
+
+  .platform-tab.active-all {
+    background: rgba(0,120,255,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(0,120,255,0.3);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Connection cards */
+  .conn-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    transition: border-color 0.3s;
+  }
+
+  .conn-card.connected-meta { border-color: rgba(24,119,242,0.4); }
+  .conn-card.connected-google { border-color: rgba(52,168,83,0.4); }
+
+  .conn-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .conn-platform {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text2);
+  }
+
+  .conn-status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--text3);
+  }
+  .conn-status-dot.live { background: var(--accent4); animation: pulse 2s infinite; }
+
+  .conn-btn {
+    width: 100%;
+    margin-top: 4px;
+    padding: 7px;
+    border: none;
+    border-radius: 7px;
+    color: #fff;
+    font-family: var(--font-main);
+    font-weight: 700;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .conn-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .conn-btn.meta-btn { background: linear-gradient(135deg, #1877F2, #0C4FBF); }
+  .conn-btn.google-btn { background: linear-gradient(135deg, #4285F4, #34A853); }
+  .conn-btn.disconnect-btn { background: rgba(255,61,107,0.2); color: var(--accent3); border: 1px solid rgba(255,61,107,0.3); }
+
+  /* ── MAIN ── */
+  .main { margin-left: 230px; min-height: 100vh; position: relative; z-index: 1; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 32px; border-bottom: 1px solid var(--border);
+    background: rgba(8,12,20,0.8); backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 50;
+  }
+
+  .topbar-left h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .topbar-left p { font-size: 12px; color: var(--text2); font-family: var(--font-mono); margin-top: 2px; }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .date-range {
+    display: flex; gap: 4px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; padding: 4px;
+  }
+
+  .date-btn {
+    padding: 6px 12px; border-radius: 5px; border: none; background: transparent;
+    color: var(--text2); font-family: var(--font-main); font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  .date-btn.active { background: var(--accent); color: #fff; }
+
+  .refresh-btn {
+    padding: 8px 16px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text2); font-family: var(--font-main); font-weight: 700;
+    font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+  }
+  .refresh-btn:hover { border-color: var(--accent); color: var(--accent2); }
+
+  .platform-badges { display: flex; gap: 6px; }
+
+  .platform-badge {
+    display: flex; align-items: center; gap: 5px; padding: 5px 10px;
+    border-radius: 20px; font-size: 10px; font-family: var(--font-mono); font-weight: 700;
+  }
+
+  .platform-badge.meta-badge {
+    background: rgba(24,119,242,0.1); border: 1px solid rgba(24,119,242,0.3); color: #5B9BF8;
+  }
+  .platform-badge.google-badge {
+    background: rgba(66,133,244,0.1); border: 1px solid rgba(66,133,244,0.3); color: #7BAAF7;
+  }
+  .platform-badge.disconnected { background: rgba(255,61,107,0.1); border: 1px solid rgba(255,61,107,0.3); color: var(--accent3); }
+
+  /* ── CONTENT ── */
+  .content { padding: 28px 32px; }
+
+  /* Platform section header */
+  .platform-section {
+    margin-bottom: 28px;
+  }
+
+  .platform-section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .platform-section-header.meta-header { border-left: 3px solid #1877F2; }
+  .platform-section-header.google-header { border-left: 3px solid #4285F4; }
+
+  .platform-logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+
+  .platform-logo.meta { background: rgba(24,119,242,0.15); }
+  .platform-logo.google { background: rgba(66,133,244,0.15); }
+
+  .platform-section-title { font-size: 14px; font-weight: 800; }
+  .platform-section-sub { font-size: 11px; color: var(--text2); font-family: var(--font-mono); }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; position: relative; overflow: hidden; transition: all 0.3s; cursor: default;
+  }
+
+  .kpi-card::after {
+    content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; border-radius: 14px;
+  }
+
+  .kpi-card:hover { transform: translateY(-2px); border-color: #2A3A55; }
+  .kpi-card:hover::after { opacity: 1; }
+  .kpi-card.blue::after { background: radial-gradient(circle at 80% 20%, rgba(0,120,255,0.06), transparent 60%); }
+  .kpi-card.green::after { background: radial-gradient(circle at 80% 20%, rgba(0,229,160,0.06), transparent 60%); }
+  .kpi-card.red::after { background: radial-gradient(circle at 80% 20%, rgba(255,61,107,0.06), transparent 60%); }
+  .kpi-card.gold::after { background: radial-gradient(circle at 80% 20%, rgba(255,184,0,0.06), transparent 60%); }
+  .kpi-card.cyan::after { background: radial-gradient(circle at 80% 20%, rgba(0,198,255,0.06), transparent 60%); }
+
+  .kpi-icon { font-size: 18px; margin-bottom: 10px; display: block; }
+  .kpi-label { font-size: 10px; color: var(--text3); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 5px; }
+  .kpi-value { font-size: 24px; font-weight: 800; letter-spacing: -1px; line-height: 1; margin-bottom: 8px; }
+  .kpi-value.blue { color: var(--accent2); }
+  .kpi-value.green { color: var(--accent4); }
+  .kpi-value.red { color: var(--accent3); }
+  .kpi-value.gold { color: var(--gold); }
+  .kpi-value.cyan { color: #C084FC; }
+
+  .kpi-delta {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 10px;
+    font-family: var(--font-mono); font-weight: 700; padding: 2px 7px; border-radius: 20px;
+  }
+  .kpi-delta.up { background: rgba(0,229,160,0.1); color: var(--accent4); }
+  .kpi-delta.down { background: rgba(255,61,107,0.1); color: var(--accent3); }
+
+  /* ── SECTION TITLE ── */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+
+  .section-title {
+    font-size: 14px; font-weight: 800; letter-spacing: -0.3px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .section-title::before { content: ''; width: 3px; height: 16px; background: var(--accent); border-radius: 2px; }
+  .section-sub { font-size: 11px; color: var(--text2); font-family: var(--font-mono); }
+
+  /* ── MID GRID ── */
+  .mid-grid { display: grid; grid-template-columns: 1fr 340px; gap: 18px; margin-bottom: 24px; }
+
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .chart-area { height: 180px; position: relative; margin-top: 14px; }
+  .chart-svg { width: 100%; height: 100%; }
+
+  .funnel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .funnel-item { margin-bottom: 13px; }
+  .funnel-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .funnel-name { font-size: 12px; font-weight: 600; color: var(--text2); }
+  .funnel-val { font-size: 13px; font-weight: 700; font-family: var(--font-mono); color: var(--text); }
+  .funnel-bar-bg { height: 6px; background: var(--surface2); border-radius: 10px; overflow: hidden; }
+  .funnel-bar { height: 100%; border-radius: 10px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+
+  /* ── CAMPAIGNS TABLE ── */
+  .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 24px; }
+  .table-header { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .table-search {
+    display: flex; align-items: center; gap: 8px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; width: 220px;
+  }
+  .table-search input { background: transparent; border: none; outline: none; color: var(--text); font-family: var(--font-main); font-size: 12px; width: 100%; }
+  .table-search input::placeholder { color: var(--text3); }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 12px 22px; text-align: left; font-size: 10px; font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 1px; color: var(--text3); border-bottom: 1px solid var(--border);
+    background: var(--surface2); cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  thead th:hover { color: var(--text2); }
+  tbody tr { border-bottom: 1px solid rgba(30,42,61,0.5); transition: background 0.15s; cursor: pointer; }
+  tbody tr:hover { background: rgba(20,27,40,0.6); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody td { padding: 12px 22px; font-size: 12px; vertical-align: middle; }
+
+  .campaign-name { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .campaign-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+    border-radius: 20px; font-size: 10px; font-family: var(--font-mono); font-weight: 700;
+  }
+  .status-badge.active { background: rgba(0,229,160,0.1); color: var(--accent4); }
+  .status-badge.paused { background: rgba(255,184,0,0.1); color: var(--gold); }
+  .status-badge.stopped { background: rgba(255,61,107,0.1); color: var(--accent3); }
+
+  .platform-tag {
+    display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px;
+    border-radius: 5px; font-size: 9px; font-family: var(--font-mono); font-weight: 700;
+  }
+  .platform-tag.meta { background: rgba(24,119,242,0.15); color: #5B9BF8; }
+  .platform-tag.google { background: rgba(66,133,244,0.15); color: #7BAAF7; }
+
+  .metric-cell { font-family: var(--font-mono); font-size: 12px; color: var(--text); }
+  .metric-cell.good { color: var(--accent4); }
+  .metric-cell.warn { color: var(--gold); }
+  .metric-cell.bad { color: var(--accent3); }
+
+  .mini-bar { display: flex; align-items: center; gap: 8px; }
+  .mini-bar-track { flex: 1; height: 4px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 4px; }
+
+  /* ── TOP ADS ── */
+  .top-ads-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+
+  .ad-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: all 0.3s; position: relative; }
+  .ad-card:hover { transform: translateY(-3px); border-color: #2A3A55; }
+
+  .ad-rank { position: absolute; top: 12px; left: 12px; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; font-family: var(--font-mono); z-index: 2; }
+  .ad-rank.r1 { background: linear-gradient(135deg, #FFB800, #FF8C00); color: #000; }
+  .ad-rank.r2 { background: linear-gradient(135deg, #8A97AE, #4A5568); color: #fff; }
+  .ad-rank.r3 { background: linear-gradient(135deg, #CD7F32, #8B4513); color: #fff; }
+
+  .ad-preview { height: 110px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  .ad-preview::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, var(--surface) 100%); }
+
+  .ad-body { padding: 12px 14px 14px; }
+  .ad-campaign-tag { font-size: 9px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .ad-name { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--text); line-height: 1.3; }
+  .ad-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+  .ad-metric { background: var(--surface2); border-radius: 8px; padding: 7px 9px; }
+  .ad-metric-label { font-size: 9px; color: var(--text3); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px; }
+  .ad-metric-value { font-size: 14px; font-weight: 800; font-family: var(--font-mono); }
+
+  .ad-score { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border); }
+  .score-label { font-size: 10px; color: var(--text3); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 1px; }
+  .score-bar { display: flex; gap: 3px; align-items: center; }
+  .score-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* ── INSIGHTS PANEL ── */
+  .insights-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+
+  .insight-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .insight-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(30,42,61,0.5); }
+  .insight-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .insight-item:first-child { padding-top: 14px; }
+  .insight-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .insight-content { flex: 1; }
+  .insight-title { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+  .insight-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+  .insight-action { font-size: 10px; font-family: var(--font-mono); color: var(--accent2); margin-top: 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* ── MODALS ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 30px; width: 500px; max-width: 95vw; animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .modal-sub { font-size: 12px; color: var(--text2); margin-bottom: 20px; font-family: var(--font-mono); }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 10px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 6px; }
+  .form-input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px; color: var(--text); font-family: var(--font-mono); font-size: 12px; outline: none; transition: border-color 0.2s; }
+  .form-input:focus { border-color: var(--accent); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+  .btn-primary { flex: 1; padding: 12px; border: none; border-radius: 9px; color: #fff; font-family: var(--font-main); font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-primary.meta { background: linear-gradient(135deg, #1877F2, #0C4FBF); }
+  .btn-primary.google { background: linear-gradient(135deg, #4285F4, #34A853); }
+
+  .btn-secondary { padding: 12px 20px; background: transparent; border: 1px solid var(--border); border-radius: 9px; color: var(--text2); font-family: var(--font-main); font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .btn-secondary:hover { border-color: var(--text2); color: var(--text); }
+
+  .loading-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+  [data-tooltip] { position: relative; }
+  [data-tooltip]:hover::after {
+    content: attr(data-tooltip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+    background: #1E2A3D; color: var(--text); font-size: 11px; padding: 5px 10px; border-radius: 6px;
+    white-space: nowrap; pointer-events: none; margin-bottom: 6px; font-family: var(--font-mono);
+    border: 1px solid var(--border); z-index: 99;
+  }
+
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 50px 20px; color: var(--text3); text-align: center; }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--text2); }
+  .empty-desc { font-size: 12px; line-height: 1.6; font-family: var(--font-mono); }
+
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  /* Google Ads specific info box */
+  .info-box {
+    background: rgba(66,133,244,0.08);
+    border: 1px solid rgba(66,133,244,0.2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.6;
+    font-family: var(--font-mono);
+  }
+
+  .info-box a { color: var(--accent2); text-decoration: underline; cursor: pointer; }
+
+  /* Combined view toggle */
+  .view-switcher {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .view-btn {
+    padding: 5px 11px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-family: var(--font-main);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .view-btn.active { background: var(--accent); color: #fff; }
+
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+    position: relative;
+  }
+
+  .section-divider::after {
+    content: 'GOOGLE ADS';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    background: var(--bg);
+    padding: 0 12px;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    color: var(--text3);
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- META MODAL -->
+<div class="modal-overlay" id="metaModal">
+  <div class="modal">
+    <div class="modal-title">🔵 Conectar ao Meta Ads</div>
+    <div class="modal-sub">Configure suas credenciais da API do Meta</div>
+    <div class="form-group">
+      <label class="form-label">Access Token</label>
+      <input type="text" class="form-input" id="metaToken" placeholder="EAAcaGb..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ad Account ID</label>
+      <input type="text" class="form-input" id="metaAccountId" placeholder="act_123456789" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">App ID <span style="color:var(--text3)">(opcional)</span></label>
+      <input type="text" class="form-input" id="metaAppId" placeholder="123456789012345" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('metaModal')">Cancelar</button>
+      <button class="btn-primary meta" onclick="connectMeta()" id="connectMetaBtn">Conectar Meta</button>
+    </div>
+  </div>
+</div>
+
+<!-- GOOGLE MODAL -->
+<div class="modal-overlay" id="googleModal">
+  <div class="modal">
+    <div class="modal-title">🔴 Conectar ao Google Ads</div>
+    <div class="modal-sub">Configure suas credenciais da API do Google Ads</div>
+    <div class="info-box">
+      ℹ️ A API do Google Ads requer autenticação OAuth2. Você precisa de um <strong>Developer Token</strong>, <strong>Client ID</strong>, <strong>Client Secret</strong> e um <strong>Refresh Token</strong>. <a onclick="alert('Acesse: console.cloud.google.com para configurar o OAuth2')">Saiba mais →</a>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Developer Token</label>
+      <input type="text" class="form-input" id="googleDevToken" placeholder="ABcDeFgHiJkLmNoPqRsTuV" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Customer ID (sem traços)</label>
+      <input type="text" class="form-input" id="googleCustomerId" placeholder="1234567890" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">OAuth2 Access Token</label>
+      <input type="text" class="form-input" id="googleAccessToken" placeholder="ya29.A0A..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Login Customer ID <span style="color:var(--text3)">(MCC, opcional)</span></label>
+      <input type="text" class="form-input" id="googleLoginId" placeholder="9876543210" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('googleModal')">Cancelar</button>
+      <button class="btn-primary google" onclick="connectGoogle()" id="connectGoogleBtn">Conectar Google</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon">◆</div>
+      <div>
+        <div class="logo-text">AdsDesk</div>
+        <div class="logo-sub">Multi-Platform</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Plataforma</div>
+    <div class="platform-toggle">
+      <div class="platform-tabs">
+        <button class="platform-tab active-all" onclick="setPlatformView('all',this)" id="tab-all">
+          <span class="tab-icon">⚡</span>
+          <span class="tab-label">Todas</span>
+        </button>
+        <button class="platform-tab" onclick="setPlatformView('meta',this)" id="tab-meta">
+          <span class="tab-icon">🔵</span>
+          <span class="tab-label">Meta</span>
+        </button>
+        <button class="platform-tab" onclick="setPlatformView('google',this)" id="tab-google">
+          <span class="tab-icon">🔴</span>
+          <span class="tab-label">Google</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Navegação</div>
+    <div class="nav-item active" onclick="setView(this,'overview')">📊 Overview</div>
+    <div class="nav-item" onclick="setView(this,'campaigns')">🚀 Campanhas</div>
+    <div class="nav-item" onclick="setView(this,'ads')">🎯 Anúncios</div>
+    <div class="nav-item" onclick="setView(this,'insights')">💡 Insights</div>
+  </div>
+
+  <div class="nav-section" style="margin-top:8px;">
+    <div class="nav-label">Dados</div>
+    <div class="nav-item">📁 Relatórios</div>
+    <div class="nav-item">⚙️ Configurações</div>
+  </div>
+
+  <div class="sidebar-footer">
+    <!-- Meta Connection -->
+    <div class="conn-card" id="metaConnCard">
+      <div class="conn-card-header">
+        <div class="conn-platform">
+          <span>🔵</span> Meta Ads
+        </div>
+        <div class="conn-status-dot" id="metaStatusDot"></div>
+      </div>
+      <div style="font-size:9px;color:var(--text3);font-family:var(--font-mono);margin-bottom:6px;" id="metaConnLabel">Desconectado</div>
+      <button class="conn-btn meta-btn" onclick="openModal('metaModal')" id="metaConnBtn">+ Conectar Meta</button>
+    </div>
+
+    <!-- Google Connection -->
+    <div class="conn-card" id="googleConnCard">
+      <div class="conn-card-header">
+        <div class="conn-platform">
+          <span>🔴</span> Google Ads
+        </div>
+        <div class="conn-status-dot" id="googleStatusDot"></div>
+      </div>
+      <div style="font-size:9px;color:var(--text3);font-family:var(--font-mono);margin-bottom:6px;" id="googleConnLabel">Desconectado</div>
+      <button class="conn-btn google-btn" onclick="openModal('googleModal')" id="googleConnBtn">+ Conectar Google</button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 id="dashTitle">Dashboard de Anúncios</h1>
+      <p id="lastUpdated">Última atualização: --</p>
+    </div>
+    <div class="topbar-right">
+      <div class="platform-badges">
+        <div class="platform-badge meta-badge disconnected" id="metaBadge">🔵 Meta: Desconectado</div>
+        <div class="platform-badge google-badge disconnected" id="googleBadge">🔴 Google: Desconectado</div>
+      </div>
+      <div class="date-range">
+        <button class="date-btn active" onclick="setRange(this,'7d')">7d</button>
+        <button class="date-btn" onclick="setRange(this,'14d')">14d</button>
+        <button class="date-btn" onclick="setRange(this,'30d')">30d</button>
+        <button class="date-btn" onclick="setRange(this,'90d')">90d</button>
+      </div>
+      <button class="refresh-btn" onclick="refreshData()">
+        <span id="refreshIcon">↻</span> Atualizar
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══════════ META ADS SECTION ══════════ -->
+    <div class="platform-section" id="metaSection">
+      <div class="platform-section-header meta-header">
+        <div class="platform-logo meta">🔵</div>
+        <div>
+          <div class="platform-section-title">Meta Ads</div>
+          <div class="platform-section-sub" id="metaSectionSub">Aguardando conexão...</div>
+        </div>
+        <div style="margin-left:auto;">
+          <div class="view-switcher">
+            <button class="view-btn active" onclick="setMetaView(this,'overview')">Overview</button>
+            <button class="view-btn" onclick="setMetaView(this,'campaigns')">Campanhas</button>
+            <button class="view-btn" onclick="setMetaView(this,'ads')">Anúncios</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meta KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card blue">
+          <span class="kpi-icon">💰</span>
+          <div class="kpi-label">Investimento</div>
+          <div class="kpi-value blue" id="meta-kpi-spend">R$ --</div>
+          <span class="kpi-delta up">▲ --%</span>
+        </div>
+        <div class="kpi-card green">
+          <span class="kpi-icon">👁️</span>
+          <div class="kpi-label">Impressões</div>
+          <div class="kpi-value green" id="meta-kpi-impressions">--</div>
+          <span class="kpi-delta up">▲ --%</span>
+        </div>
+        <div class="kpi-card red">
+          <span class="kpi-icon">🖱️</span>
+          <div class="kpi-label">CTR</div>
+          <div class="kpi-value red" id="meta-kpi-ctr">--%</div>
+          <span class="kpi-delta down">▼ --%</span>
+        </div>
+        <div class="kpi-card gold">
+          <span class="kpi-icon">🎯</span>
+          <div class="kpi-label">CPA Médio</div>
+          <div class="kpi-value gold" id="meta-kpi-cpa">R$ --</div>
+          <span class="kpi-delta up">▲ --%</span>
+        </div>
+        <div class="kpi-card cyan">
+          <span class="kpi-icon">📈</span>
+          <div class="kpi-label">ROAS</div>
+          <div class="kpi-value cyan" id="meta-kpi-roas">--x</div>
+          <span class="kpi-delta up">▲ --%</span>
+        </div>
+      </div>
+
+      <!-- Meta Chart + Funnel -->
+      <div class="mid-grid">
+        <div class="chart-card">
+          <div class="section-header">
+            <div class="section-title">Performance Meta · Tempo</div>
+            <div style="display:flex;gap:14px;">
+              <span style="font-size:11px;color:var(--accent2);display:flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;background:var(--accent2);border-radius:50%;display:inline-block;"></span>Gasto</span>
+              <span style="font-size:11px;color:var(--accent4);display:flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;background:var(--accent4);border-radius:50%;display:inline-block;"></span>Conversões</span>
+            </div>
+          </div>
+          <div class="chart-area">
+            <svg class="chart-svg" id="metaChart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <div class="funnel-card">
+          <div class="section-title" style="margin-bottom:14px;">Funil · Meta</div>
+          <div class="funnel-item">
+            <div class="funnel-meta"><span class="funnel-name">Impressões</span><span class="funnel-val" id="meta-fn-impr">--</span></div>
+            <div class="funnel-bar-bg"><div class="funnel-bar" id="meta-fb-impr" style="width:100%;background:var(--meta-blue);"></div></div>
+          </div>
+          <div class="funnel-item">
+            <div class="funnel-meta"><span class="funnel-name">Cliques</span><span class="funnel-val" id="meta-fn-clicks">--</span></div>
+            <div class="funnel-bar-bg"><div class="funnel-bar" id="meta-fb-clicks" style="width:0%;background:var(--accent2);"></div></div>
+          </div>
+          <div class="funnel-item">
+            <div class="funnel-meta"><span class="funnel-name">Landing Page Views</span><span class="funnel-val" id="meta-fn-lpv">--</span></div>
+            <div class="funnel-bar-bg"><div class="funnel-bar" id="meta-fb-lpv" style="width:0%;background:var(--accent4);"></div></div>
+          </div>
+          <div class="funnel-item">
+            <div class="funnel-meta"><span class="funnel-name">Conversões</span><span class="funnel-val" id="meta-fn-conv">--</span></div>
+            <div class="funnel-bar-bg"><div class="funnel-bar" id="meta-fb-conv" style="width:0%;background:var(--gold);"></div></div>
+          </div>
+          <div class="funnel-item" style="margin-bottom:0">
+            <div class="funnel-meta"><span class="funnel-name">Compras</span><span class="funnel-val" id="meta-fn-purch">--</span></div>
+            <div class="funnel-bar-bg"><div class="funnel-bar" id="meta-fb-purch" style="width:0%;background:var(--accent3);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meta Campaigns Table -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="section-title">Campanhas · Meta</div>
+          <div class="table-search">
+            <span style="color:var(--text3);font-size:14px;">🔍</span>
+            <input type="text" placeholder="Buscar campanha..." id="metaCampaignSearch" oninput="filterMetaCampaigns(this.value)">
+          </div>
+        </div>
+        <div id="metaCampaignsTableWrap">
+          <div class="empty-state">
+            <div class="empty-icon">🔵</div>
+            <div class="empty-title">Nenhuma campanha Meta carregada</div>
+            <div class="empty-desc">Conecte sua conta do Meta Ads<br>para visualizar suas campanhas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="section-divider" id="divider" style="display:none;"></div>
+
+    <!-- ══════════ GOOGLE ADS SECTION ══════════ -->
+    <div class="platform-section" id="googleSection" style="display:none;">
+      <div class="platform-section-header google-header">
+        <div class="platform-logo google">🔴</div>
+        <div>
+          <div class="platform-section-title">Google Ads</div>
+          <div class="platform-section-sub" id="googleSectionSub">Aguardando conexão...</div>
+        </div>
+        <div style="margin-left:auto;">
+          <div class="view-switcher">
+            <button class="view-btn active" onclick="setGoogleView(this,'overview')">Overview</button>
+            <button class="view-btn" onclick="setGoogleView(this,'campaigns')">Campanhas</button>
+            <button class="view-btn" onclick="setGoogleView(this,'keywords')">Keywords</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card blue">
+          <span class="kpi-icon">💰</span>
+          <div class="kpi-label">Investimento</div>
+          <div class="kpi-value blue" id="google-kpi-spend">R$ --</div>
+          <span class="kpi-delta up">▲ --%</span>
+        </div>
+        <div class="kpi-card green">
+          <span class="kpi-icon">👁️</span>
+          <div class="kpi-label">Impressões</div>
+          <div class="kpi-value green" id="google-kpi-impressions">--</div>
+          <span class="kpi-delta up">▲ --%</span>
+        </div>
+        <div class="kpi-card red">
+          <span class="kpi-icon">🖱️</span>
+          <div class="kpi-label">CTR</div>
+          <div class="kpi-value red" id="google-kpi-ctr">--%</div>
+          <span class="kpi-delta down">▼ --%</span>
+        </div>
+        <div class="kpi-card gold">
+          <span class="kpi-icon">💵</span>
+          <div class="kpi-label">CPC Médio</div>
+          <div class="kpi-value gold" id="google-kpi-cpc">R$ --</div>
+          <span class="kpi-delta up">▲ --%</span>
+        </div>
+        <div class="kpi-card cyan">
+          <span class="kpi-icon">🔄</span>
+          <div class="kpi-label">Conversões</div>
+          <div class="kpi-value cyan" id="google-kpi-conv">--</div>
+          <span class="kpi-delta up">▲ --%</span>
+        </div>
+      </div>
+
+      <!-- Google Chart + Funnel -->
+      <div class="mid-grid">
+        <div class="chart-card">
+          <div class="section-header">
+            <div class="section-title">Performance Google · Tempo</div>
+            <div style="display:flex;gap:14px;">
+              <span style="font-size:11px;color:#EA4335;display:flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;background:#EA4335;border-radius:50%;display:inline-block;"></span>Gasto</span>
+              <span style="font-size:11px;color:#34A853;display:flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;background:#34A853;border-radius:50%;display:inline-block;"></span>Conversões</span>
+            </div>
+          </div>
+          <div class="chart-area">
+            <svg class="chart-svg" id="googleChart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <div class="funnel-card">
+          <div class="section-title" style="margin-bottom:14px;">Funil · Google</div>
+          <div class="funnel-item">
+            <div class="funnel-meta"><span class="funnel-name">Impressões</span><span class="funnel-val" id="google-fn-impr">--</span></div>
+            <div class="funnel-bar-bg"><div class="funnel-bar" id="google-fb-impr" style="width:100%;background:#4285F4;"></div></div>
+          </div>
+          <div class="funnel-item">
+            <div class="funnel-meta"><span class="funnel-name">Cliques</span><span class="funnel-val" id="google-fn-clicks">--</span></div>
+            <div class="funnel-bar-bg"><div class="funnel-bar" id="google-fb-clicks" style="width:0%;background:#EA4335;"></div></div>
+          </div>
+          <div class="funnel-item">
+            <div class="funnel-meta"><span class="funnel-name">Visitas à Página</span><span class="funnel-val" id="google-fn-visits">--</span></div>
+            <div class="funnel-bar-bg"><div class="funnel-bar" id="google-fb-visits" style="width:0%;background:#FBBC05;"></div></div>
+          </div>
+          <div class="funnel-item">
+            <div class="funnel-meta"><span class="funnel-name">Conversões</span><span class="funnel-val" id="google-fn-conv">--</span></div>
+            <div class="funnel-bar-bg"><div class="funnel-bar" id="google-fb-conv" style="width:0%;background:#34A853;"></div></div>
+          </div>
+          <div class="funnel-item" style="margin-bottom:0">
+            <div class="funnel-meta"><span class="funnel-name">Conv. Value</span><span class="funnel-val" id="google-fn-value">--</span></div>
+            <div class="funnel-bar-bg"><div class="funnel-bar" id="google-fb-value" style="width:0%;background:#FF3D6B;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Campaigns Table -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="section-title">Campanhas · Google</div>
+          <div class="table-search">
+            <span style="color:var(--text3);font-size:14px;">🔍</span>
+            <input type="text" placeholder="Buscar campanha..." id="googleCampaignSearch" oninput="filterGoogleCampaigns(this.value)">
+          </div>
+        </div>
+        <div id="googleCampaignsTableWrap">
+          <div class="empty-state">
+            <div class="empty-icon">🔴</div>
+            <div class="empty-title">Nenhuma campanha Google carregada</div>
+            <div class="empty-desc">Conecte sua conta do Google Ads<br>para visualizar suas campanhas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Keywords Table -->
+      <div class="table-card" id="googleKeywordsCard" style="display:none;">
+        <div class="table-header">
+          <div class="section-title">Keywords · Google</div>
+          <div class="table-search">
+            <span style="color:var(--text3);font-size:14px;">🔍</span>
+            <input type="text" placeholder="Buscar keyword..." id="googleKeywordSearch" oninput="filterGoogleKeywords(this.value)">
+          </div>
+        </div>
+        <div id="googleKeywordsTableWrap">
+          <div class="empty-state">
+            <div class="empty-icon">🔑</div>
+            <div class="empty-title">Nenhuma keyword carregada</div>
+            <div class="empty-desc">Conecte para ver as keywords</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ INSIGHTS ROW ══════════ -->
+    <div class="insights-row">
+      <div class="insight-card">
+        <div class="section-title">💡 Insights Automáticos</div>
+        <div id="insightsContainer">
+          <div class="insight-item" style="padding-top:14px;">
+            <div class="insight-icon" style="background:rgba(255,184,0,0.1);">⚠️</div>
+            <div class="insight-content">
+              <div class="insight-title">Conecte suas contas</div>
+              <div class="insight-desc">Após conectar Meta e/ou Google Ads, insights automáticos aparecerão aqui baseados no desempenho real das suas campanhas.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="section-title">📊 Distribuição de Gasto</div>
+        <div style="margin-top:14px;" id="spendDistContainer">
+          <div style="text-align:center;padding:30px;color:var(--text3);">
+            <div style="font-size:30px;margin-bottom:8px;opacity:0.4;">📊</div>
+            <div style="font-size:12px;font-family:var(--font-mono);">Aguardando dados...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ── STATE ──
+const state = {
+  meta: { token: '', accountId: '', connected: false, campaigns: [], ads: [] },
+  google: { devToken: '', customerId: '', accessToken: '', loginId: '', connected: false, campaigns: [], keywords: [] },
+  range: '7d',
+  platformView: 'all',
+  loading: false
+};
+
+// ── UTILS ──
+const fmt = {
+  currency: v => v >= 1000 ? `R$ ${(v/1000).toFixed(1)}k` : `R$ ${parseFloat(v).toFixed(2)}`,
+  number: v => v >= 1000000 ? `${(v/1000000).toFixed(1)}M` : v >= 1000 ? `${(v/1000).toFixed(1)}k` : v.toString(),
+  pct: v => `${parseFloat(v).toFixed(2)}%`,
+  roas: v => `${parseFloat(v).toFixed(2)}x`,
+  date: () => new Date().toLocaleString('pt-BR', {hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})
+};
+
+function dateRangeParams(range) {
+  const end = new Date();
+  const start = new Date();
+  start.setDate(start.getDate() - parseInt(range));
+  const f = d => d.toISOString().split('T')[0];
+  return { since: f(start), until: f(end) };
+}
+
+// ── MODALS ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── PLATFORM VIEW ──
+function setPlatformView(view, btn) {
+  state.platformView = view;
+  document.querySelectorAll('.platform-tab').forEach(t => {
+    t.className = 'platform-tab';
+  });
+  btn.className = `platform-tab active-${view}`;
+
+  const metaSec = document.getElementById('metaSection');
+  const googleSec = document.getElementById('googleSection');
+  const divider = document.getElementById('divider');
+
+  if (view === 'all') {
+    metaSec.style.display = 'block';
+    googleSec.style.display = 'block';
+    divider.style.display = state.google.connected ? 'block' : 'none';
+    document.getElementById('dashTitle').textContent = 'Dashboard de Anúncios';
+  } else if (view === 'meta') {
+    metaSec.style.display = 'block';
+    googleSec.style.display = 'none';
+    divider.style.display = 'none';
+    document.getElementById('dashTitle').textContent = 'Meta Ads Dashboard';
+  } else if (view === 'google') {
+    metaSec.style.display = 'none';
+    googleSec.style.display = 'block';
+    divider.style.display = 'none';
+    document.getElementById('dashTitle').textContent = 'Google Ads Dashboard';
+  }
+}
+
+function setView(el, view) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setMetaView(btn, view) {
+  btn.closest('.view-switcher').querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setGoogleView(btn, view) {
+  btn.closest('.view-switcher').querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('googleKeywordsCard').style.display = view === 'keywords' ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════
+// ── META ADS CONNECTION ──
+// ══════════════════════════════════════
+async function connectMeta() {
+  const token = document.getElementById('metaToken').value.trim();
+  const accountId = document.getElementById('metaAccountId').value.trim();
+  if (!token || !accountId) { alert('Preencha o Token e o Ad Account ID'); return; }
+
+  state.meta.token = token;
+  state.meta.accountId = accountId.startsWith('act_') ? accountId : `act_${accountId}`;
+
+  const btn = document.getElementById('connectMetaBtn');
+  btn.innerHTML = '<span class="loading-spinner"></span> Conectando...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(`https://graph.facebook.com/v19.0/me?access_token=${state.meta.token}`);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+
+    state.meta.connected = true;
+    closeModal('metaModal');
+    updateMetaStatus(true, data.name || 'Conectado');
+    await loadMetaData();
+  } catch (e) {
+    alert(`Erro Meta: ${e.message}`);
+  } finally {
+    btn.innerHTML = 'Conectar Meta';
+    btn.disabled = false;
+  }
+}
+
+function updateMetaStatus(connected, label = '') {
+  const dot = document.getElementById('metaStatusDot');
+  const lbl = document.getElementById('metaConnLabel');
+  const badge = document.getElementById('metaBadge');
+  const btn = document.getElementById('metaConnBtn');
+  const card = document.getElementById('metaConnCard');
+
+  if (connected) {
+    dot.className = 'conn-status-dot live';
+    lbl.textContent = label || 'Conectado';
+    lbl.style.color = 'var(--accent4)';
+    badge.className = 'platform-badge meta-badge';
+    badge.innerHTML = '🔵 Meta: Ao Vivo';
+    btn.className = 'conn-btn disconnect-btn';
+    btn.textContent = '✕ Desconectar';
+    btn.onclick = disconnectMeta;
+    card.className = 'conn-card connected-meta';
+    document.getElementById('metaSectionSub').textContent = `Conta: ${state.meta.accountId}`;
+  } else {
+    dot.className = 'conn-status-dot';
+    lbl.textContent = 'Desconectado';
+    lbl.style.color = '';
+    badge.className = 'platform-badge meta-badge disconnected';
+    badge.innerHTML = '🔵 Meta: Desconectado';
+    btn.className = 'conn-btn meta-btn';
+    btn.textContent = '+ Conectar Meta';
+    btn.onclick = () => openModal('metaModal');
+    card.className = 'conn-card';
+    document.getElementById('metaSectionSub').textContent = 'Aguardando conexão...';
+  }
+}
+
+function disconnectMeta() {
+  state.meta.connected = false;
+  state.meta.campaigns = [];
+  state.meta.ads = [];
+  updateMetaStatus(false);
+  resetMetaUI();
+}
+
+function resetMetaUI() {
+  ['meta-kpi-spend','meta-kpi-impressions','meta-kpi-ctr','meta-kpi-cpa','meta-kpi-roas'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = id.includes('roas') ? '--x' : id.includes('ctr') ? '--%' : '--';
+  });
+  document.getElementById('metaCampaignsTableWrap').innerHTML = `<div class="empty-state"><div class="empty-icon">🔵</div><div class="empty-title">Meta desconectado</div><div class="empty-desc">Conecte novamente para ver os dados</div></div>`;
+  renderDemoChart('metaChart', '#00C6FF', '#00E5A0');
+}
+
+async function loadMetaData() {
+  if (!state.meta.connected) return;
+  const { since, until } = dateRangeParams(state.range);
+  try {
+    await Promise.all([loadMetaInsights(since, until), loadMetaCampaigns(since, until)]);
+    document.getElementById('lastUpdated').textContent = `Última atualização: ${fmt.date()}`;
+  } catch(e) { console.error('Erro Meta:', e); }
+}
+
+async function metaGet(path, params = {}) {
+  const url = new URL(`https://graph.facebook.com/v19.0/${path}`);
+  url.searchParams.set('access_token', state.meta.token);
+  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
+  const res = await fetch(url);
+  const json = await res.json();
+  if (json.error) throw new Error(json.error.message);
+  return json;
+}
+
+async function loadMetaInsights(since, until) {
+  const fields = 'spend,impressions,clicks,ctr,cpc,cpm,reach,actions,action_values,purchase_roas';
+  const data = await metaGet(`${state.meta.accountId}/insights`, {
+    fields, time_range: JSON.stringify({since, until}), level: 'account'
+  });
+
+  if (!data.data || !data.data.length) return;
+  const d = data.data[0];
+
+  const spend = parseFloat(d.spend || 0);
+  const impressions = parseInt(d.impressions || 0);
+  const clicks = parseInt(d.clicks || 0);
+  const ctr = parseFloat(d.ctr || 0);
+  const roas = d.purchase_roas?.[0] ? parseFloat(d.purchase_roas[0].value) : 0;
+  const purchases = (d.actions || []).find(a => a.action_type === 'purchase');
+  const convVal = purchases ? parseInt(purchases.value) : 0;
+  const cpa = convVal > 0 ? spend / convVal : 0;
+
+  document.getElementById('meta-kpi-spend').textContent = fmt.currency(spend);
+  document.getElementById('meta-kpi-impressions').textContent = fmt.number(impressions);
+  document.getElementById('meta-kpi-ctr').textContent = fmt.pct(ctr);
+  document.getElementById('meta-kpi-cpa').textContent = cpa > 0 ? fmt.currency(cpa) : 'N/A';
+  document.getElementById('meta-kpi-roas').textContent = roas > 0 ? fmt.roas(roas) : 'N/A';
+
+  // Funnel
+  const lpv = (d.actions || []).find(a => a.action_type === 'landing_page_view');
+  const lpvVal = lpv ? parseInt(lpv.value) : Math.round(clicks * 0.7);
+  const leads = (d.actions || []).find(a => a.action_type === 'lead');
+  const leadsVal = leads ? parseInt(leads.value) : 0;
+
+  document.getElementById('meta-fn-impr').textContent = fmt.number(impressions);
+  document.getElementById('meta-fn-clicks').textContent = fmt.number(clicks);
+  document.getElementById('meta-fn-lpv').textContent = fmt.number(lpvVal);
+  document.getElementById('meta-fn-conv').textContent = fmt.number(leadsVal || Math.round(lpvVal * 0.1));
+  document.getElementById('meta-fn-purch').textContent = fmt.number(convVal);
+
+  setTimeout(() => {
+    document.getElementById('meta-fb-clicks').style.width = impressions ? `${Math.min(100, (clicks/impressions)*100*10)}%` : '0%';
+    document.getElementById('meta-fb-lpv').style.width = clicks ? `${Math.min(100, (lpvVal/clicks)*100)}%` : '0%';
+    document.getElementById('meta-fb-conv').style.width = '30%';
+    document.getElementById('meta-fb-purch').style.width = lpvVal ? `${Math.min(100, (convVal/lpvVal)*100*5)}%` : '5%';
+  }, 100);
+
+  await drawMetaChart(since, until);
+}
+
+async function drawMetaChart(since, until) {
+  try {
+    const data = await metaGet(`${state.meta.accountId}/insights`, {
+      fields: 'spend,actions', time_range: JSON.stringify({since, until}), time_increment: 1, level: 'account'
+    });
+    const points = (data.data || []).map(d => ({
+      spend: parseFloat(d.spend || 0),
+      conv: (d.actions || []).reduce((s,a) => a.action_type === 'purchase' ? s + parseInt(a.value) : s, 0)
+    }));
+    renderChart('metaChart', points, '#00C6FF', '#00E5A0');
+  } catch(e) {
+    renderDemoChart('metaChart', '#00C6FF', '#00E5A0');
+  }
+}
+
+async function loadMetaCampaigns(since, until) {
+  const fields = 'id,name,status,objective,daily_budget,insights{spend,impressions,clicks,ctr,cpm,cpc,reach,actions,purchase_roas,action_values}';
+  const data = await metaGet(`${state.meta.accountId}/campaigns`, {
+    fields, time_range: JSON.stringify({since, until}), limit: 50
+  });
+
+  state.meta.campaigns = (data.data || []).map(c => {
+    const ins = c.insights?.data?.[0] || {};
+    return {
+      id: c.id, name: c.name, status: c.status, objective: c.objective,
+      spend: parseFloat(ins.spend || 0), clicks: parseInt(ins.clicks || 0),
+      impr: parseInt(ins.impressions || 0), ctr: parseFloat(ins.ctr || 0),
+      cpm: parseFloat(ins.cpm || 0), cpc: parseFloat(ins.cpc || 0),
+      roas: ins.purchase_roas?.[0] ? parseFloat(ins.purchase_roas[0].value) : null,
+      platform: 'meta'
+    };
+  });
+
+  renderMetaCampaignsTable(state.meta.campaigns);
+  renderCombinedInsights();
+  renderSpendDist();
+}
+
+function renderMetaCampaignsTable(campaigns) {
+  if (!campaigns.length) {
+    document.getElementById('metaCampaignsTableWrap').innerHTML = `<div class="empty-state"><div class="empty-icon">🔵</div><div class="empty-title">Nenhuma campanha Meta encontrada</div><div class="empty-desc">Verifique as permissões do token</div></div>`;
+    return;
+  }
+  document.getElementById('metaCampaignsTableWrap').innerHTML = buildCampaignTable(campaigns, 'meta');
+}
+
+function filterMetaCampaigns(q) {
+  const filtered = state.meta.campaigns.filter(c => c.name.toLowerCase().includes(q.toLowerCase()));
+  renderMetaCampaignsTable(filtered);
+}
+
+// ══════════════════════════════════════
+// ── GOOGLE ADS CONNECTION ──
+// ══════════════════════════════════════
+async function connectGoogle() {
+  const devToken = document.getElementById('googleDevToken').value.trim();
+  const customerId = document.getElementById('googleCustomerId').value.trim().replace(/-/g,'');
+  const accessToken = document.getElementById('googleAccessToken').value.trim();
+  const loginId = document.getElementById('googleLoginId').value.trim().replace(/-/g,'');
+
+  if (!devToken || !customerId || !accessToken) {
+    alert('Preencha o Developer Token, Customer ID e Access Token');
+    return;
+  }
+
+  state.google.devToken = devToken;
+  state.google.customerId = customerId;
+  state.google.accessToken = accessToken;
+  state.google.loginId = loginId;
+
+  const btn = document.getElementById('connectGoogleBtn');
+  btn.innerHTML = '<span class="loading-spinner"></span> Conectando...';
+  btn.disabled = true;
+
+  try {
+    // Test connection via Google Ads API
+    const result = await googleAdsQuery(`SELECT customer.id, customer.descriptive_name FROM customer LIMIT 1`);
+    const custName = result?.results?.[0]?.customer?.descriptiveName || 'Conta Google Ads';
+
+    state.google.connected = true;
+    closeModal('googleModal');
+    updateGoogleStatus(true, custName);
+
+    // Show Google section
+    document.getElementById('googleSection').style.display = 'block';
+    if (state.platformView === 'all') document.getElementById('divider').style.display = 'block';
+
+    await loadGoogleData();
+  } catch (e) {
+    alert(`Erro Google Ads: ${e.message}\n\nVerifique se o token OAuth2 está válido e se o Developer Token tem acesso à conta.`);
+  } finally {
+    btn.innerHTML = 'Conectar Google';
+    btn.disabled = false;
+  }
+}
+
+async function googleAdsQuery(query) {
+  const customerId = state.google.customerId;
+  const loginHeader = state.google.loginId ? { 'login-customer-id': state.google.loginId } : {};
+
+  const res = await fetch(`https://googleads.googleapis.com/v16/customers/${customerId}/googleAds:searchStream`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${state.google.accessToken}`,
+      'developer-token': state.google.devToken,
+      'Content-Type': 'application/json',
+      ...loginHeader
+    },
+    body: JSON.stringify({ query })
+  });
+
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch(e) { throw new Error('Resposta inválida da API'); }
+
+  if (!res.ok) {
+    const errMsg = data?.[0]?.error?.message || data?.error?.message || `HTTP ${res.status}`;
+    throw new Error(errMsg);
+  }
+
+  // searchStream returns array of response objects
+  return Array.isArray(data) ? { results: data.flatMap(d => d.results || []) } : data;
+}
+
+function updateGoogleStatus(connected, label = '') {
+  const dot = document.getElementById('googleStatusDot');
+  const lbl = document.getElementById('googleConnLabel');
+  const badge = document.getElementById('googleBadge');
+  const btn = document.getElementById('googleConnBtn');
+  const card = document.getElementById('googleConnCard');
+
+  if (connected) {
+    dot.className = 'conn-status-dot live';
+    lbl.textContent = label || 'Conectado';
+    lbl.style.color = 'var(--accent4)';
+    badge.className = 'platform-badge google-badge';
+    badge.innerHTML = '🔴 Google: Ao Vivo';
+    btn.className = 'conn-btn disconnect-btn';
+    btn.textContent = '✕ Desconectar';
+    btn.onclick = disconnectGoogle;
+    card.className = 'conn-card connected-google';
+    document.getElementById('googleSectionSub').textContent = `Customer: ${state.google.customerId}`;
+  } else {
+    dot.className = 'conn-status-dot';
+    lbl.textContent = 'Desconectado';
+    lbl.style.color = '';
+    badge.className = 'platform-badge google-badge disconnected';
+    badge.innerHTML = '🔴 Google: Desconectado';
+    btn.className = 'conn-btn google-btn';
+    btn.textContent = '+ Conectar Google';
+    btn.onclick = () => openModal('googleModal');
+    card.className = 'conn-card';
+    document.getElementById('googleSectionSub').textContent = 'Aguardando conexão...';
+  }
+}
+
+function disconnectGoogle() {
+  state.google.connected = false;
+  state.google.campaigns = [];
+  state.google.keywords = [];
+  updateGoogleStatus(false);
+  document.getElementById('googleSection').style.display = 'none';
+  document.getElementById('divider').style.display = 'none';
+}
+
+async function loadGoogleData() {
+  if (!state.google.connected) return;
+  const { since, until } = dateRangeParams(state.range);
+  try {
+    await Promise.all([loadGoogleCampaigns(since, until), loadGoogleKeywords(since, until)]);
+    document.getElementById('lastUpdated').textContent = `Última atualização: ${fmt.date()}`;
+  } catch(e) { console.error('Erro Google:', e); }
+}
+
+async function loadGoogleCampaigns(since, until) {
+  const query = `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign.status,
+      campaign.advertising_channel_type,
+      metrics.cost_micros,
+      metrics.impressions,
+      metrics.clicks,
+      metrics.ctr,
+      metrics.average_cpc,
+      metrics.conversions,
+      metrics.conversions_value,
+      metrics.all_conversions,
+      metrics.cost_per_conversion
+    FROM campaign
+    WHERE segments.date BETWEEN '${since}' AND '${until}'
+      AND campaign.status != 'REMOVED'
+    ORDER BY metrics.cost_micros DESC
+    LIMIT 50
+  `;
+
+  try {
+    const data = await googleAdsQuery(query);
+    state.google.campaigns = (data.results || []).map(r => {
+      const m = r.metrics || {};
+      const c = r.campaign || {};
+      const spend = (parseInt(m.costMicros || 0)) / 1000000;
+      const conversions = parseFloat(m.conversions || 0);
+      const convValue = parseFloat(m.conversionsValue || 0);
+      const roas = spend > 0 && convValue > 0 ? convValue / spend : null;
+
+      return {
+        id: c.id, name: c.name, status: c.status,
+        channelType: c.advertisingChannelType,
+        spend, impr: parseInt(m.impressions || 0),
+        clicks: parseInt(m.clicks || 0),
+        ctr: parseFloat(m.ctr || 0) * 100,
+        cpc: (parseInt(m.averageCpc || 0)) / 1000000,
+        conversions, convValue, roas,
+        cpa: parseFloat(m.costPerConversion || 0) / 1000000,
+        platform: 'google'
+      };
+    });
+
+    renderGoogleCampaignsTable(state.google.campaigns);
+    updateGoogleKPIs();
+    updateGoogleFunnel();
+    renderChart('googleChart', state.google.campaigns.map(c => ({spend: c.spend, conv: c.conversions})), '#EA4335', '#34A853');
+    renderCombinedInsights();
+    renderSpendDist();
+  } catch(e) {
+    console.error('Erro ao carregar campanhas Google:', e);
+    document.getElementById('googleCampaignsTableWrap').innerHTML = `<div class="empty-state"><div class="empty-icon">❌</div><div class="empty-title">Erro ao carregar campanhas</div><div class="empty-desc">${e.message}</div></div>`;
+  }
+}
+
+async function loadGoogleKeywords(since, until) {
+  const query = `
+    SELECT
+      ad_group_criterion.keyword.text,
+      ad_group_criterion.keyword.match_type,
+      ad_group_criterion.status,
+      campaign.name,
+      metrics.cost_micros,
+      metrics.impressions,
+      metrics.clicks,
+      metrics.ctr,
+      metrics.average_cpc,
+      metrics.conversions,
+      metrics.average_position
+    FROM keyword_view
+    WHERE segments.date BETWEEN '${since}' AND '${until}'
+      AND ad_group_criterion.status != 'REMOVED'
+    ORDER BY metrics.cost_micros DESC
+    LIMIT 100
+  `;
+
+  try {
+    const data = await googleAdsQuery(query);
+    state.google.keywords = (data.results || []).map(r => {
+      const m = r.metrics || {};
+      const k = r.adGroupCriterion?.keyword || {};
+      return {
+        text: k.text || '--', matchType: k.matchType,
+        campaign: r.campaign?.name || '--',
+        spend: parseInt(m.costMicros || 0) / 1000000,
+        impr: parseInt(m.impressions || 0),
+        clicks: parseInt(m.clicks || 0),
+        ctr: parseFloat(m.ctr || 0) * 100,
+        cpc: parseInt(m.averageCpc || 0) / 1000000,
+        conversions: parseFloat(m.conversions || 0)
+      };
+    });
+    renderGoogleKeywordsTable(state.google.keywords);
+  } catch(e) { console.error('Erro keywords:', e); }
+}
+
+function updateGoogleKPIs() {
+  const c = state.google.campaigns;
+  const totalSpend = c.reduce((s,x) => s + x.spend, 0);
+  const totalImpr = c.reduce((s,x) => s + x.impr, 0);
+  const totalClicks = c.reduce((s,x) => s + x.clicks, 0);
+  const avgCtr = totalImpr > 0 ? (totalClicks / totalImpr) * 100 : 0;
+  const avgCpc = totalClicks > 0 ? totalSpend / totalClicks : 0;
+  const totalConv = c.reduce((s,x) => s + x.conversions, 0);
+
+  document.getElementById('google-kpi-spend').textContent = fmt.currency(totalSpend);
+  document.getElementById('google-kpi-impressions').textContent = fmt.number(totalImpr);
+  document.getElementById('google-kpi-ctr').textContent = fmt.pct(avgCtr);
+  document.getElementById('google-kpi-cpc').textContent = fmt.currency(avgCpc);
+  document.getElementById('google-kpi-conv').textContent = fmt.number(Math.round(totalConv));
+}
+
+function updateGoogleFunnel() {
+  const c = state.google.campaigns;
+  const impr = c.reduce((s,x) => s + x.impr, 0);
+  const clicks = c.reduce((s,x) => s + x.clicks, 0);
+  const visits = Math.round(clicks * 0.85);
+  const conv = c.reduce((s,x) => s + x.conversions, 0);
+  const convValue = c.reduce((s,x) => s + x.convValue, 0);
+
+  document.getElementById('google-fn-impr').textContent = fmt.number(impr);
+  document.getElementById('google-fn-clicks').textContent = fmt.number(clicks);
+  document.getElementById('google-fn-visits').textContent = fmt.number(visits);
+  document.getElementById('google-fn-conv').textContent = fmt.number(Math.round(conv));
+  document.getElementById('google-fn-value').textContent = fmt.currency(convValue);
+
+  setTimeout(() => {
+    document.getElementById('google-fb-clicks').style.width = impr ? `${Math.min(100,(clicks/impr)*100*8)}%` : '0%';
+    document.getElementById('google-fb-visits').style.width = clicks ? `${Math.min(100,(visits/clicks)*100)}%` : '0%';
+    document.getElementById('google-fb-conv').style.width = visits ? `${Math.min(100,(conv/visits)*100*10)}%` : '5%';
+    document.getElementById('google-fb-value').style.width = conv > 0 ? '60%' : '0%';
+  }, 100);
+}
+
+function renderGoogleCampaignsTable(campaigns) {
+  if (!campaigns.length) {
+    document.getElementById('googleCampaignsTableWrap').innerHTML = `<div class="empty-state"><div class="empty-icon">🔴</div><div class="empty-title">Nenhuma campanha Google encontrada</div><div class="empty-desc">Verifique as permissões da conta</div></div>`;
+    return;
+  }
+  document.getElementById('googleCampaignsTableWrap').innerHTML = buildCampaignTable(campaigns, 'google');
+}
+
+function filterGoogleCampaigns(q) {
+  const filtered = state.google.campaigns.filter(c => c.name.toLowerCase().includes(q.toLowerCase()));
+  renderGoogleCampaignsTable(filtered);
+}
+
+function renderGoogleKeywordsTable(keywords) {
+  if (!keywords.length) return;
+  const maxSpend = Math.max(...keywords.map(k => k.spend), 1);
+  const rows = keywords.map(k => {
+    const matchColors = { EXACT: 'var(--accent4)', PHRASE: 'var(--gold)', BROAD: 'var(--text2)' };
+    const matchColor = matchColors[k.matchType] || 'var(--text2)';
+    return `<tr>
+      <td><div style="font-weight:700;color:var(--text)">${k.text}</div><div style="font-size:9px;color:var(--text3);font-family:var(--font-mono);margin-top:2px;">${k.campaign.slice(0,30)}</div></td>
+      <td><span style="font-size:9px;font-family:var(--font-mono);color:${matchColor};background:${matchColor}22;padding:2px 7px;border-radius:5px;">${k.matchType||'--'}</span></td>
+      <td class="metric-cell">${fmt.currency(k.spend)}</td>
+      <td class="metric-cell">${fmt.number(k.impr)}</td>
+      <td class="metric-cell">${fmt.number(k.clicks)}</td>
+      <td class="metric-cell ${k.ctr > 5 ? 'good' : k.ctr > 2 ? 'warn' : 'bad'}">${fmt.pct(k.ctr)}</td>
+      <td class="metric-cell">R$ ${k.cpc.toFixed(2)}</td>
+      <td class="metric-cell good">${k.conversions.toFixed(1)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('googleKeywordsTableWrap').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>KEYWORD</th><th>MATCH</th><th>GASTO</th><th>IMPRESSÕES</th><th>CLIQUES</th><th>CTR</th><th>CPC</th><th>CONV.</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function filterGoogleKeywords(q) {
+  const filtered = state.google.keywords.filter(k => k.text.toLowerCase().includes(q.toLowerCase()));
+  renderGoogleKeywordsTable(filtered);
+}
+
+// ── SHARED CAMPAIGN TABLE BUILDER ──
+function buildCampaignTable(campaigns, platform) {
+  const statusMap = {
+    ACTIVE: ['active','Ativa'], PAUSED: ['paused','Pausada'], ENABLED: ['active','Ativa'],
+    DELETED: ['stopped','Removida'], ARCHIVED: ['stopped','Arquivada'], REMOVED: ['stopped','Removida']
+  };
+
+  const metaIcons = {'CONVERSIONS':'🎯','TRAFFIC':'🚦','BRAND_AWARENESS':'✨','LEAD_GENERATION':'📋','REACH':'📡'};
+  const googleIcons = {'SEARCH':'🔍','DISPLAY':'🖼️','SHOPPING':'🛒','VIDEO':'📹','PERFORMANCE_MAX':'⚡','SMART':'🤖'};
+  const icons = platform === 'meta' ? metaIcons : googleIcons;
+
+  const maxSpend = Math.max(...campaigns.map(c => c.spend), 1);
+
+  const rows = campaigns.map(c => {
+    const [sc, sl] = statusMap[c.status] || ['paused', c.status];
+    const icon = icons[c.objective || c.channelType] || (platform === 'meta' ? '📊' : '🔴');
+    const bg = platform === 'meta' ? 'rgba(24,119,242,0.12)' : 'rgba(66,133,244,0.12)';
+    const roasV = c.roas ? (c.roas >= 2 ? 'good' : c.roas >= 1 ? 'warn' : 'bad') : '';
+    const ctrClass = c.ctr > 2 ? 'good' : c.ctr > 1 ? 'warn' : 'bad';
+    const pct = ((c.spend/maxSpend)*100).toFixed(0);
+
+    return `<tr>
+      <td><div class="campaign-name">
+        <div class="campaign-icon" style="background:${bg}">${icon}</div>
+        <div>
+          <div>${c.name}</div>
+          <div style="display:flex;gap:5px;margin-top:3px;">
+            <span class="platform-tag ${platform}">${platform.toUpperCase()}</span>
+            <span style="font-size:9px;color:var(--text3);font-family:var(--font-mono);">${c.objective || c.channelType || '—'}</span>
+          </div>
+        </div>
+      </div></td>
+      <td><span class="status-badge ${sc}"><span>●</span> ${sl}</span></td>
+      <td class="metric-cell">${fmt.currency(c.spend)}</td>
+      <td class="metric-cell">${fmt.number(c.impr)}</td>
+      <td class="metric-cell">${fmt.number(c.clicks)}</td>
+      <td class="metric-cell ${ctrClass}">${fmt.pct(c.ctr)}</td>
+      <td class="metric-cell">R$ ${(c.cpc || c.cpm || 0).toFixed(2)}</td>
+      <td class="metric-cell ${roasV}">${c.roas ? fmt.roas(c.roas) : (c.conversions ? c.conversions.toFixed(0)+' conv' : '—')}</td>
+      <td><div class="mini-bar">
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%;background:${platform === 'meta' ? 'var(--meta-blue)' : 'var(--google-blue)'};"></div></div>
+        <span style="font-size:10px;font-family:var(--font-mono);color:var(--text2);min-width:30px">${pct}%</span>
+      </div></td>
+    </tr>`;
+  }).join('');
+
+  const cpcLabel = platform === 'meta' ? 'CPM' : 'CPC';
+  const lastLabel = platform === 'meta' ? 'ROAS' : 'CONVERSÕES';
+
+  return `<table>
+    <thead><tr>
+      <th>CAMPANHA</th><th>STATUS</th><th>GASTO</th><th>IMPRESSÕES</th>
+      <th>CLIQUES</th><th>CTR</th><th>${cpcLabel}</th><th>${lastLabel}</th><th>SHARE</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+// ── SHARED CHART RENDERER ──
+function renderChart(svgId, points, color1, color2) {
+  if (!points.length) { renderDemoChart(svgId, color1, color2); return; }
+  const svg = document.getElementById(svgId);
+  const W = 600, H = 180, pad = 30;
+  const maxSpend = Math.max(...points.map(p => p.spend), 1);
+  const maxConv = Math.max(...points.map(p => p.conv), 1);
+  const n = points.length;
+  const xs = points.map((_, i) => pad + (i / (n-1 || 1)) * (W - pad*2));
+  const ys = points.map(p => H - pad - ((p.spend / maxSpend) * (H - pad*2)));
+  const yc = points.map(p => H - pad - ((p.conv / maxConv) * (H - pad*2)));
+  const pd = xs.map((x,i) => `${i===0?'M':'L'}${x},${ys[i]}`).join(' ');
+  const pc = xs.map((x,i) => `${i===0?'M':'L'}${x},${yc[i]}`).join(' ');
+  const ad = `${pd} L${xs[n-1]},${H-pad} L${xs[0]},${H-pad} Z`;
+  const ac = `${pc} L${xs[n-1]},${H-pad} L${xs[0]},${H-pad} Z`;
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="g1_${svgId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color1}" stop-opacity="0.3"/><stop offset="100%" stop-color="${color1}" stop-opacity="0"/></linearGradient>
+      <linearGradient id="g2_${svgId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color2}" stop-opacity="0.3"/><stop offset="100%" stop-color="${color2}" stop-opacity="0"/></linearGradient>
+    </defs>
+    <path d="${ad}" fill="url(#g1_${svgId})"/>
+    <path d="${pd}" fill="none" stroke="${color1}" stroke-width="2" stroke-linecap="round"/>
+    <path d="${ac}" fill="url(#g2_${svgId})"/>
+    <path d="${pc}" fill="none" stroke="${color2}" stroke-width="2" stroke-linecap="round"/>
+    ${xs.map((x,i) => `<circle cx="${x}" cy="${ys[i]}" r="3" fill="${color1}"/><circle cx="${x}" cy="${yc[i]}" r="3" fill="${color2}"/>`).join('')}
+  `;
+}
+
+function renderDemoChart(svgId, c1 = '#00C6FF', c2 = '#00E5A0') {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const W = 600, H = 180, pad = 30, n = 14;
+  const xs = Array.from({length:n}, (_,i) => pad + (i/(n-1))*(W-pad*2));
+  const ys = [120,110,130,95,105,90,80,100,85,75,90,70,80,65].map(v => H-pad-v);
+  const yc = [60,65,55,70,65,75,80,70,82,85,78,90,85,95].map(v => H-pad-v);
+  const pd = xs.map((x,i) => `${i===0?'M':'L'}${x},${ys[i]}`).join(' ');
+  const pc = xs.map((x,i) => `${i===0?'M':'L'}${x},${yc[i]}`).join(' ');
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="dS_${svgId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c1}" stop-opacity="0.15"/><stop offset="100%" stop-color="${c1}" stop-opacity="0"/></linearGradient>
+      <linearGradient id="dC_${svgId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c2}" stop-opacity="0.15"/><stop offset="100%" stop-color="${c2}" stop-opacity="0"/></linearGradient>
+    </defs>
+    <path d="${pd} L${xs[n-1]},${H-pad} L${xs[0]},${H-pad} Z" fill="url(#dS_${svgId})"/>
+    <path d="${pd}" fill="none" stroke="${c1}" stroke-width="2" stroke-dasharray="4 3" opacity="0.4"/>
+    <path d="${pc} L${xs[n-1]},${H-pad} L${xs[0]},${H-pad} Z" fill="url(#dC_${svgId})"/>
+    <path d="${pc}" fill="none" stroke="${c2}" stroke-width="2" stroke-dasharray="4 3" opacity="0.4"/>
+    <text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#4A5568" font-family="Courier New" font-size="10">Conecte para ver dados reais</text>
+  `;
+}
+
+// ── INSIGHTS ──
+function renderCombinedInsights() {
+  const insights = [];
+  const all = [...state.meta.campaigns, ...state.google.campaigns];
+
+  const bestROAS = all.filter(c => c.roas > 0).sort((a,b) => b.roas - a.roas)[0];
+  if (bestROAS) {
+    const plat = bestROAS.platform === 'meta' ? '🔵 Meta' : '🔴 Google';
+    insights.push({icon:'🚀', bg:'rgba(0,229,160,0.1)', title:`Melhor ROAS [${plat}]: ${bestROAS.name.slice(0,22)}`, desc:`ROAS de ${fmt.roas(bestROAS.roas)} — considere aumentar o orçamento desta campanha.`, action:'Escalar campanha'});
+  }
+
+  const worstCTR = all.filter(c => (c.status === 'ACTIVE' || c.status === 'ENABLED') && c.ctr > 0).sort((a,b) => a.ctr - b.ctr)[0];
+  if (worstCTR) {
+    const plat = worstCTR.platform === 'meta' ? '🔵 Meta' : '🔴 Google';
+    insights.push({icon:'⚠️', bg:'rgba(255,61,107,0.1)', title:`CTR Baixo [${plat}]: ${worstCTR.name.slice(0,22)}`, desc:`CTR de ${fmt.pct(worstCTR.ctr)} — considere testar novos criativos ou palavras-chave.`, action:'Otimizar'});
+  }
+
+  if (state.meta.connected && state.google.connected) {
+    const metaSpend = state.meta.campaigns.reduce((s,c) => s + c.spend, 0);
+    const googleSpend = state.google.campaigns.reduce((s,c) => s + c.spend, 0);
+    const total = metaSpend + googleSpend;
+    if (total > 0) {
+      insights.push({icon:'📊', bg:'rgba(0,120,255,0.1)', title:'Distribuição Multi-Plataforma', desc:`Meta: ${(metaSpend/total*100).toFixed(0)}% (${fmt.currency(metaSpend)}) · Google: ${(googleSpend/total*100).toFixed(0)}% (${fmt.currency(googleSpend)})`, action:null});
+    }
+  }
+
+  const paused = all.filter(c => c.status === 'PAUSED').length;
+  if (paused > 0) {
+    insights.push({icon:'⏸️', bg:'rgba(255,184,0,0.1)', title:`${paused} campanha(s) pausada(s)`, desc:'Revise as campanhas pausadas para decidir se devem ser retomadas ou arquivadas.', action:'Revisar'});
+  }
+
+  if (!insights.length) {
+    insights.push({icon:'💡', bg:'rgba(0,120,255,0.1)', title:'Conecte suas contas', desc:'Após conectar Meta e/ou Google Ads, insights automáticos aparecerão aqui.', action:null});
+  }
+
+  document.getElementById('insightsContainer').innerHTML = insights.map(i => `
+    <div class="insight-item">
+      <div class="insight-icon" style="background:${i.bg}">${i.icon}</div>
+      <div class="insight-content">
+        <div class="insight-title">${i.title}</div>
+        <div class="insight-desc">${i.desc}</div>
+        ${i.action ? `<div class="insight-action">${i.action} →</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function renderSpendDist() {
+  const metaC = state.meta.campaigns.filter(c => c.spend > 0);
+  const googleC = state.google.campaigns.filter(c => c.spend > 0);
+  const all = [
+    ...metaC.map(c => ({...c, label: `🔵 ${c.name}`})),
+    ...googleC.map(c => ({...c, label: `🔴 ${c.name}`}))
+  ].sort((a,b) => b.spend - a.spend).slice(0, 6);
+
+  const total = all.reduce((s,c) => s + c.spend, 0);
+  if (!total) return;
+
+  const colors = ['var(--accent)', 'var(--accent2)', 'var(--accent4)', 'var(--gold)', 'var(--accent3)', '#C084FC'];
+  document.getElementById('spendDistContainer').innerHTML = all.map((c,i) => {
+    const pct = (c.spend / total * 100).toFixed(1);
+    return `<div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:11px;color:var(--text2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.label}</span>
+        <span style="font-size:11px;font-family:var(--font-mono);color:${colors[i]}">${pct}%</span>
+      </div>
+      <div style="height:5px;background:var(--surface2);border-radius:5px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:${colors[i]};border-radius:5px;transition:width 1s ease;"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── CONTROLS ──
+function setRange(btn, range) {
+  document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.range = range;
+  if (state.meta.connected) loadMetaData();
+  if (state.google.connected) loadGoogleData();
+}
+
+async function refreshData() {
+  const icon = document.getElementById('refreshIcon');
+  icon.style.animation = 'spin 0.7s linear infinite';
+  const tasks = [];
+  if (state.meta.connected) tasks.push(loadMetaData());
+  if (state.google.connected) tasks.push(loadGoogleData());
+  await Promise.all(tasks);
+  setTimeout(() => { icon.style.animation = ''; }, 500);
+}
+
+// ── AUTO REFRESH ──
+setInterval(() => {
+  if (!state.loading) {
+    if (state.meta.connected) loadMetaData();
+    if (state.google.connected) loadGoogleData();
+  }
+}, 5 * 60 * 1000);
+
+// ── INIT ──
+renderDemoChart('metaChart', '#00C6FF', '#00E5A0');
+renderDemoChart('googleChart', '#EA4335', '#34A853');
+</script>
+</body>
+</html>
